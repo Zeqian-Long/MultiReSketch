@@ -1,0 +1,41 @@
+# Stage 2: fine-tuning on Photo-Sketching, initialised from a Stage 1 checkpoint:
+#   python train.py --config configs/photosketch_finetune.yaml --model multiresketch \
+#       --init_checkpoint outputs/runs/<stage1 run>/best.pt
+# Same recipe for both methods (w_ink 10 for both, chosen on Photo-Sketching val). The checkpoint is selected by
+# Photo-Sketching val mean F1.
+seed: 42
+
+data:
+  dataset: photosketch
+  manifest: data/meta/manifest_photosketch.csv
+  crop_size: 256                # random 256 x 256 crops (train) / centre crops (val)
+  root: .
+  batch_size: 16
+  num_workers: 4
+
+model:                          # must match the Stage 1 run
+  encoder: tu-convnext_tiny
+  pretrained: true
+  t_coarse: 1.0
+  t_intermediate: -1.0
+  temperature: 0.5
+  learnable_thresholds: true
+
+loss:
+  w_ink: 10.0
+  lambda_density: 1.0
+
+train:
+  stage1_epochs: 0              # no frozen stage
+  stage1_lr: 1.0e-3
+  stage2_epochs: 30
+  stage2_lr: 1.0e-4
+  stage2_schedule: cosine
+
+eval:
+  tolerance_px: 3
+  thresh: 0.5
+  num_vis: 4
+
+log:
+  out_dir: outputs/runs

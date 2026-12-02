@@ -1,0 +1,20 @@
+# datasets and experiment outputs (data/meta/{classes.json, ink_ratios_train.json} are kept)
+data/*
+!data/meta/
+data/meta/*
+!data/meta/classes.json
+!data/meta/ink_ratios_train.json
+outputs/
+third_party/
+
+*.pt
+*.pth
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

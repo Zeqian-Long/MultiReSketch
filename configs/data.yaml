@@ -1,0 +1,47 @@
+# Data preparation config (used by scripts/download_data.py and scripts/prepare_data.py)
+seed: 42
+
+raw_dir: data/raw              # contains {train,validation,test}/{class}/*.npz (+ controlsketch_sketches/)
+processed_dir: data/processed  # output PNGs: {split}/{class}/{sample_id}_{image|coarse|intermediate|fine}.png
+meta_dir: data/meta            # class_counts.csv, classes.json, manifest.csv
+
+# Layout of the released ControlSketch dataset (verified):
+#   train/       15 SwiftSketch training classes x ~1000
+#   validation/  the same 15 classes x 200 (the paper's "test" samples for these classes)
+#   test/        85 additional classes x 200 (mermaid has 190)
+swiftsketch_split: train   # split folder whose classes are SwiftSketch's training classes
+extra_split: test          # split folder holding the 85 additional classes we sample from
+
+num_classes: 10            # how many of the extra classes to sample
+min_samples_per_class: 200 # only classes with at least this many samples are eligible
+samples_per_class: 200     # samples taken per selected class
+
+svg_key: svg_32s           # key of the 32-stroke ControlSketch SVG inside each .npz
+image_size: 256            # output resolution for inputs and references
+
+# Number of strokes kept (prefix of the sorted stroke list) for each level.
+levels:
+  coarse: 8
+  intermediate: 16
+  fine: 32
+
+# Stroke width in output pixels (at image_size). The raw SVGs use 5.0 on a 512 canvas,
+# i.e. 2.5 px at 256; we use a slightly thinner, identical width for all three levels.
+stroke_width_px: 1.75
+
+# Re-sort strokes (contour first, then attention) before truncation.
+# The released data is already sorted, so off by default.
+resort_strokes: false
+
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+# Google Drive file ids of the ControlSketch release
+# (folder https://drive.google.com/drive/folders/1L5kubR416QoTD_UAqH2FtSgNL4leUcys)
+drive_files:
+  controlsketch_sketches: 1-kffChm6RXwTuP8qxUOT-QDf8-bSCH0w   # 72 MB, all SVGs only
+  train: 1hpecrM7Uv7_BpwkS_RE1RLyXpNdGwcd7                    # 2.06 GB
+  validation: 1_07P6QcSqBSq1sYuaGaHT1kE4gLL8H0w               # 0.41 GB
+  test: 1uAYNZ8E3RiE5AFPHpb3bOxUodTQwUZCR                     # 2.33 GB

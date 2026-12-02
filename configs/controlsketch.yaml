@@ -1,0 +1,38 @@
+# Stage 1: training on ControlSketch (python train.py --config configs/controlsketch.yaml --model multiresketch|baseline)
+# Values are the validation-selected final settings. The three-head baseline uses loss.w_ink=10
+# (pass --set loss.w_ink=10); everything else is shared.
+seed: 42
+
+data:
+  dataset: controlsketch
+  manifest: data/meta/manifest.csv
+  root: .
+  batch_size: 16
+  num_workers: 4
+
+model:
+  encoder: tu-convnext_tiny     # ImageNet-pretrained ConvNeXt-T (timm); resnet34 for the encoder comparison
+  pretrained: true
+  t_coarse: 1.0                 # gate initialisation (MultiReSketch only)
+  t_intermediate: -1.0
+  temperature: 0.5
+  learnable_thresholds: true    # t_c = t_i + softplus(delta), T = softplus(tau) + 0.05
+
+loss:
+  w_ink: 5.0                    # weight of reference ink pixels in the weighted L1 (baseline: 10)
+  lambda_density: 1.0           # weight of the ink-density term
+
+train:
+  stage1_epochs: 5              # encoder frozen
+  stage1_lr: 1.0e-3
+  stage2_epochs: 30             # full network
+  stage2_lr: 3.0e-4
+  stage2_schedule: cosine       # cosine decay to 0 over stage 2 (per step)
+
+eval:
+  tolerance_px: 3               # line-F1 tolerance
+  thresh: 0.5                   # binarisation threshold
+  num_vis: 4                    # validation samples visualised per epoch
+
+log:
+  out_dir: outputs/runs

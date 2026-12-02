@@ -1,0 +1,33 @@
+# Photo-Sketching (ContourDrawing) three-level references from annotator consensus.
+# Used by scripts/download_photosketch.py and scripts/prepare_photosketch.py
+seed: 42
+
+raw_dir: data/raw/photosketch            # image/, list/, sketch/, sketch-rendered/
+processed_dir: data/processed_photosketch
+manifest: data/meta/manifest_photosketch.csv
+meta_dir: data/meta
+
+short_side: 256          # photo and drawings resized together so the shorter side is 256 (no crop)
+stroke_width_px: 1.75    # same line width as the ControlSketch references
+n_annotators: 5
+
+consensus:
+  mode: stroke           # stroke (vector strokes available, preferred) | pixel (fallback)
+  # Defaults chosen to give ink ratios closest to ControlSketch.
+  # Change here and re-run prepare_photosketch.py to try another setting.
+  # Calibration (train split): r=3, (3,4) gives coarse/fine 0.276, inter/fine 0.620 vs ControlSketch
+  # 0.341 / 0.585. Runner-up r=4, (3,4): 0.480 / 0.711.
+  r: 3                   # agreement radius in output pixels (distance to other annotators' skeletons)
+  k_intermediate: 3      # keep base strokes agreed by >= k of the other 4 annotators
+  k_coarse: 4
+  p: 0.5                 # stroke mode: fraction of a stroke's points that must meet the count
+  min_component_px: 10   # pixel mode only: drop smaller connected components
+
+calibration:
+  r_values: [3, 4, 5]
+  k_pairs: [[1, 2], [2, 3], [2, 4], [3, 4]]   # (k_intermediate, k_coarse)
+  split: train
+  max_photos: null       # null = all photos of the split
+
+# Training-time crop (PhotoSketchDataset)
+crop_size: 256

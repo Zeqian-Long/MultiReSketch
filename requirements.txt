@@ -1,0 +1,18 @@
+# Python >= 3.10. Install torch / torchvision first with the CUDA build for your machine, e.g.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+torch>=2.2
+torchvision>=0.17
+segmentation-models-pytorch>=0.3.3
+timm>=0.9
+numpy
+pillow
+scipy
+scikit-image
+pandas
+pyyaml
+tqdm
+matplotlib
+lpips                # LPIPS metric (evaluate.py)
+cairosvg>=2.7        # data preparation only; needs the system cairo library (see README)
+gdown                # dataset / external-weight downloads
+pytest
